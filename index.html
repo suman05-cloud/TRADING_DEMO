@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NarrativeTrading — Trade the Story, Not Just the Chart</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #080c12;
+            --surface: #0e1420;
+            --surface2: #141b28;
+            --border: #1e2a3d;
+            --accent: #00e5ff;
+            --accent2: #7b61ff;
+            --green: #00d68f;
+            --red: #ff4757;
+            --yellow: #ffd166;
+            --text: #e8edf5;
+            --muted: #6b7a99;
+            --glow: rgba(0, 229, 255, 0.15);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 60px;
+            background: rgba(8, 12, 18, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-ghost {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            padding: 7px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            background: var(--glow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0099bb);
+            border: none;
+            color: #080c12;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* ─── TICKER BAR ─── */
+        .ticker-bar {
+            margin-top: 60px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 8px 0;
+            display: flex;
+            gap: 0;
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 0;
+            animation: ticker 40s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes ticker {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 24px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem;
+            border-right: 1px solid var(--border);
+        }
+
+        .ticker-symbol {
+            color: var(--muted);
+        }
+
+        .ticker-price {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .tick-up {
+            color: var(--green);
+        }
+
+        .tick-down {
+            color: var(--red);
+        }
+
+        .tick-neutral {
+            color: var(--yellow);
+        }
+
+        /* ─── NEWS BAR ─── */
+        .news-bar {
+            background: rgba(0, 229, 255, 0.05);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 10px 0;
+            display: flex;
+            gap: 0;
+            position: relative;
+        }
+
+        .news-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: var(--surface);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent);
+            border-right: 1px solid var(--border);
+            z-index: 2;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .news-track {
+            display: flex;
+            gap: 0;
+            animation: newsTicker 50s linear infinite;
+            white-space: nowrap;
+            padding-left: 150px;
+            /* Offset for label */
+        }
+
+        @keyframes newsTicker {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        .news-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 30px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            border-right: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .news-time {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 80px 60px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 60% 40%, rgba(0, 229, 255, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 50% at 10% 80%, rgba(123, 97, 255, 0.08) 0%, transparent 60%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.04;
+            background-image:
+                linear-gradient(var(--accent) 1px, transparent 1px),
+                linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 620px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 100px;
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            color: var(--accent);
+            margin-bottom: 28px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            line-height: 1.1;
+            margin-bottom: 22px;
+            animation: fadeUp 0.6s 0.1s ease both;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 36px;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.6s 0.3s ease both;
+        }
+
+        .btn-hero {
+            background: linear-gradient(135deg, var(--accent), #0099bb);
+            border: none;
+            color: #080c12;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 14px 32px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 45px rgba(0, 229, 255, 0.4);
+        }
+
+        .btn-hero-outline {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 14px 32px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .btn-hero-outline:hover {
+            border-color: var(--accent);
+            background: var(--glow);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 36px;
+            margin-top: 52px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* HERO VISUAL */
+        .hero-visual {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: min(500px, 45vw);
+            z-index: 1;
+            animation: fadeUp 0.8s 0.3s ease both;
+        }
+
+        .card-main {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-symbol {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .card-price-big {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 500;
+        }
+
+        .card-change {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .up {
+            background: rgba(0, 214, 143, 0.1);
+            color: var(--green);
+        }
+
+        .down {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--red);
+        }
+
+        /* Sentiment bar */
+        .sentiment-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .sentiment-bar {
+            height: 8px;
+            border-radius: 100px;
+            background: var(--border);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .sentiment-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .fill-green {
+            background: linear-gradient(90deg, var(--green), #00ff99);
+        }
+
+        .fill-mixed {
+            background: linear-gradient(90deg, var(--yellow), #ff9900);
+        }
+
+        .narrative-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(123, 97, 255, 0.1);
+            border: 1px solid rgba(123, 97, 255, 0.25);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            color: #a89cff;
+            margin: 3px;
+        }
+
+        .verdict-box {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: rgba(0, 214, 143, 0.08);
+            border: 1px solid rgba(0, 214, 143, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .verdict-icon {
+            font-size: 1.4rem;
+        }
+
+        .verdict-text {
+            font-size: 0.85rem;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .verdict-sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .mini-cards {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mini-card {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.78rem;
+        }
+
+        .mini-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .mini-sym {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .mini-score {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .mini-bar {
+            height: 4px;
+            border-radius: 100px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .mini-fill {
+            height: 100%;
+            border-radius: 100px;
+        }
+
+        /* ─── SECTION WRAPPER ─── */
+        section {
+            padding: 80px 60px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-family: 'DM Mono', monospace;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 1rem;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        /* ─── MARKET SUMMARY ─── */
+        .market-section {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2px;
+            margin-top: 40px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .market-card {
+            background: var(--bg);
+            padding: 20px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .market-card:hover {
+            background: var(--surface2);
+        }
+
+        .mc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .mc-symbol {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .mc-name {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .mc-price {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .mc-change {
+            font-size: 0.8rem;
+        }
+
+        .mc-narrative {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .mc-bar {
+            margin-top: 10px;
+            height: 3px;
+            border-radius: 2px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .mc-fill {
+            height: 100%;
+        }
+
+        /* ─── HOW IT WORKS ─── */
+        .how-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 50px;
+        }
+
+        .how-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: border-color 0.3s, transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .how-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .how-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .how-card:hover::before {
+            opacity: 1;
+        }
+
+        .how-num {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .how-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+
+        .how-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .how-desc {
+            color: var(--muted);
+            font-size: 0.875rem;
+            line-height: 1.7;
+        }
+
+        /* ─── NARRATIVE FEED ─── */
+        .feed-section {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .feed-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 28px;
+            margin-top: 48px;
+        }
+
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feed-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .feed-card:hover {
+            border-color: var(--accent);
+            background: var(--surface2);
+        }
+
+        .fc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .fc-sym-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fc-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: 'Syne', sans-serif;
+            flex-shrink: 0;
+        }
+
+        .fc-symbol {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .fc-name {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .verdict-pill {
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .pill-buy {
+            background: rgba(0, 214, 143, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(0, 214, 143, 0.25);
+        }
+
+        .pill-sell {
+            background: rgba(255, 71, 87, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(255, 71, 87, 0.25);
+        }
+
+        .pill-hold {
+            background: rgba(255, 209, 102, 0.12);
+            color: var(--yellow);
+            border: 1px solid rgba(255, 209, 102, 0.25);
+        }
+
+        .fc-headline {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .fc-meta {
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .fc-source {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .source-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+
+        .fc-score {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fc-score-bar {
+            width: 60px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        /* Trending sidebar */
+        .trending-panel {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+
+        .tp-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: padding-left 0.2s;
+        }
+
+        .trend-item:hover {
+            padding-left: 4px;
+        }
+
+        .trend-item:last-child {
+            border-bottom: none;
+        }
+
+        .trend-rank {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            width: 16px;
+        }
+
+        .trend-sym {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .trend-detail {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .trend-arrow {
+            font-size: 0.75rem;
+        }
+
+        /* ─── SIGNAL PANEL ─── */
+        .signal-section {
+            background: var(--bg);
+        }
+
+        .signal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 48px;
+        }
+
+        .signal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .signal-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+
+        .signal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .signal-sym {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+
+        .signal-badge {
+            font-size: 0.7rem;
+            font-family: 'DM Mono', monospace;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-weight: 500;
+        }
+
+        .strong-buy {
+            background: rgba(0, 214, 143, 0.15);
+            color: var(--green);
+        }
+
+        .strong-sell {
+            background: rgba(255, 71, 87, 0.15);
+            color: var(--red);
+        }
+
+        .neutral {
+            background: rgba(255, 209, 102, 0.1);
+            color: var(--yellow);
+        }
+
+        .sc-price {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .sc-change-line {
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+        }
+
+        .sc-narratives {
+            margin-bottom: 14px;
+        }
+
+        .sc-nar-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            padding: 3px 0;
+        }
+
+        .nar-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .sc-confidence {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+        }
+
+        .conf-label {
+            color: var(--muted);
+        }
+
+        .conf-val {
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+        }
+
+        .conf-meter {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        /* ─── PLANS ─── */
+        .plans-section {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 50px;
+        }
+
+        .plan-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: transform 0.2s;
+        }
+
+        .plan-card.featured {
+            border-color: var(--accent);
+            background: rgba(0, 229, 255, 0.03);
+            position: relative;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .plan-featured-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--accent), #0099bb);
+            color: #080c12;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 16px;
+            border-radius: 100px;
+        }
+
+        .plan-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--muted);
+        }
+
+        .plan-price {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .plan-period {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .plan-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 0;
+            font-size: 0.875rem;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            color: var(--green);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .plan-features li.muted-feat::before {
+            content: '–';
+            color: var(--muted);
+        }
+
+        .plan-features li.muted-feat {
+            color: var(--muted);
+        }
+
+        .btn-plan {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-plan-outline {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-plan-outline:hover {
+            border-color: var(--accent);
+        }
+
+        .btn-plan-filled {
+            background: linear-gradient(135deg, var(--accent), #0099bb);
+            border: none;
+            color: #080c12;
+        }
+
+        .btn-plan-filled:hover {
+            opacity: 0.9;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 60px 60px 30px;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 220px repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .footer-brand p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-top: 14px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .footer-col a {
+            display: block;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .footer-bottom a {
+            color: var(--muted);
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .footer-bottom a:hover {
+            color: var(--text);
+        }
+
+        /* ─── SEARCH BAR ─── */
+        .search-wrap {
+            max-width: 600px;
+            margin: 0 auto 60px;
+            position: relative;
+            animation: fadeUp 0.6s 0.5s ease both;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 50px 14px 48px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        .search-input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .search-kbd {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--border);
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .hero-visual {
+                display: none;
+            }
+
+            .how-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .plans-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero,
+            section {
+                padding: 60px 24px;
+            }
+
+            .how-grid,
+            .feed-layout,
+            .footer-top {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                padding: 40px 24px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#" class="nav-logo">
+            <div class="logo-icon">📡</div>
+            NarrativeTrading
+        </a>
+        <ul class="nav-links">
+            <li><a href="#">Markets</a></li>
+            <li><a href="#">Signals</a></li>
+            <li><a href="#">Narratives</a></li>
+            <li><a href="#">Community</a></li>
+            <li><a href="#">Tools</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="btn-ghost">Sign In</button>
+            <button class="btn-primary">Get Started Free</button>
+        </div>
+    </nav>
+
+    <!-- TICKER BAR -->
+    <div class="ticker-bar">
+        <div class="ticker-track" id="ticker">
+            <!-- filled by JS -->
+        </div>
+    </div>
+
+    <!-- NEWS BAR -->
+    <div class="news-bar">
+        <div class="news-label">🚨 LIVE NEWS</div>
+        <div class="news-track" id="news-ticker">
+            <!-- filled by JS -->
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge"><span class="badge-dot"></span> AI-Powered Social Sentiment Analysis</div>
+            <h1>Trade the <span>Narrative</span>,<br />Not Just the Chart.</h1>
+            <p>NarrativeTrading scans millions of social media posts, news headlines, and Reddit threads in real time —
+                then distills them into clear BUY, HOLD, or SELL signals before the market reacts.</p>
+            <div class="hero-cta">
+                <button class="btn-hero">Start for Free →</button>
+                <button class="btn-hero-outline">Watch Demo</button>
+            </div>
+
+        </div>
+
+        <!-- Hero visual card -->
+        <div class="hero-visual">
+            <div class="card-main">
+                <div class="card-header">
+                    <div>
+                        <div class="card-symbol">NVDA <span
+                                style="font-size:0.75rem;color:var(--muted);font-family:'DM Mono',monospace">NASDAQ</span>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">NVIDIA Corporation</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="card-price-big">$875.40</div>
+                        <span class="card-change up">▲ +3.2%</span>
+                    </div>
+                </div>
+
+                <div class="sentiment-label"><span>🐦 Twitter Sentiment</span><span style="color:var(--green)">Bullish —
+                        82%</span></div>
+                <div class="sentiment-bar">
+                    <div class="sentiment-fill fill-green" style="width:82%"></div>
+                </div>
+
+                <div class="sentiment-label"><span>📱 Reddit Buzz</span><span style="color:var(--yellow)">Neutral —
+                        61%</span></div>
+                <div class="sentiment-bar">
+                    <div class="sentiment-fill fill-mixed" style="width:61%"></div>
+                </div>
+
+                <div style="margin-top:12px; font-size:0.75rem;color:var(--muted);margin-bottom:8px">Active Narratives
+                </div>
+                <div>
+                    <span class="narrative-tag">🔥 AI Arms Race</span>
+                    <span class="narrative-tag">💰 Data Center Surge</span>
+                    <span class="narrative-tag">📊 Earnings Beat</span>
+                </div>
+
+                <div class="verdict-box">
+                    <span class="verdict-icon">🚀</span>
+                    <div>
+                        <div class="verdict-text">STRONG BUY — Confidence 91%</div>
+                        <div class="verdict-sub">Narrative momentum supports short-term upside. 47,280 mentions in last
+                            24h.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mini-cards">
+                <div class="mini-card">
+                    <div class="mini-card-top">
+                        <span class="mini-sym">TSLA</span>
+                        <span class="mini-score tick-down" style="font-size:0.75rem">SELL</span>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">Negative sentiment 68%</div>
+                    <div class="mini-bar">
+                        <div class="mini-fill" style="width:68%;background:var(--red)"></div>
+                    </div>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-top">
+                        <span class="mini-sym">AAPL</span>
+                        <span class="mini-score tick-up" style="font-size:0.75rem">BUY</span>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">Positive sentiment 74%</div>
+                    <div class="mini-bar">
+                        <div class="mini-fill" style="width:74%;background:var(--green)"></div>
+                    </div>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-card-top">
+                        <span class="mini-sym">META</span>
+                        <span class="mini-score tick-neutral" style="font-size:0.75rem">HOLD</span>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">Mixed sentiment 52%</div>
+                    <div class="mini-bar">
+                        <div class="mini-fill" style="width:52%;background:var(--yellow)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARKET SUMMARY -->
+    <section class="market-section">
+        <div class="section-label">// Live Market Overview</div>
+        <div class="section-title">Market Pulse + Narrative Score</div>
+        <div class="section-sub">Each asset scored by real-time social narrative strength. Numbers update every 60
+            seconds.</div>
+        <div class="market-grid" id="market-grid"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section>
+        <div class="section-label">// How It Works</div>
+        <div class="section-title">From Social Noise<br />to Clear Signal</div>
+        <div class="how-grid">
+            <div class="how-card">
+                <div class="how-num">01 / COLLECT</div>
+                <div class="how-icon">🌐</div>
+                <div class="how-title">Harvest Social Data</div>
+                <div class="how-desc">We ingest millions of posts daily from Twitter/X, Reddit, StockTwits, Telegram,
+                    and financial news APIs — covering 3,200+ tickers in real time.</div>
+            </div>
+            <div class="how-card">
+                <div class="how-num">02 / ANALYZE</div>
+                <div class="how-icon">🧠</div>
+                <div class="how-title">AI Narrative Engine</div>
+                <div class="how-desc">Our LLM-powered engine identifies emerging narratives — AI hype cycles, supply
+                    chain fears, regulatory storms — and weights them by reach and credibility.</div>
+            </div>
+            <div class="how-card">
+                <div class="how-num">03 / SIGNAL</div>
+                <div class="how-icon">🎯</div>
+                <div class="how-title">Get Clear Verdicts</div>
+                <div class="how-desc">Every stock receives a BUY / HOLD / SELL rating with confidence score, narrative
+                    breakdown, and historical signal accuracy — so you can act with conviction.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NARRATIVE FEED -->
+    <section class="feed-section">
+        <div class="section-label">// Live Narrative Feed</div>
+        <div class="section-title">What the Market<br />is Talking About</div>
+        <div class="feed-layout">
+            <div class="feed-list" id="feed-list"></div>
+            <div>
+                <div class="trending-panel">
+                    <div class="tp-title">🔥 Trending Narratives</div>
+                    <div id="trending-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIGNALS -->
+    <section class="signal-section">
+        <div class="section-label">// Today's Top Signals</div>
+        <div class="section-title">Highest-Confidence<br />Calls Right Now</div>
+        <div class="section-sub">Signals ranked by narrative momentum, social volume, and confidence score.</div>
+        <div class="signal-grid" id="signal-grid"></div>
+    </section>
+
+
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="#" class="nav-logo" style="text-decoration:none">
+                    <div class="logo-icon">📡</div> NarrativeTrading
+                </a>
+                <p>Trade the story before it becomes the price. AI-powered social narrative signals for modern traders.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="#">Markets</a>
+                <a href="#">Live Signals</a>
+                <a href="#">Narrative Feed</a>
+                <a href="#">Portfolio Tracker</a>
+                <a href="#">API Access</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="#">About Us</a>
+                <a href="#">Blog</a>
+                <a href="#">Careers</a>
+                <a href="#">Press Kit</a>
+            </div>
+            <div class="footer-col">
+                <h4>Community</h4>
+                <a href="#">Discord</a>
+                <a href="#">Twitter / X</a>
+                <a href="#">Reddit</a>
+                <a href="#">Newsletter</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Risk Disclaimer</a>
+                <a href="#">Cookie Policy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 NarrativeTrading Inc. — Not financial advice. For informational purposes only.</span>
+            <div>
+                <a href="#">Terms</a>
+                <a href="#">Privacy</a>
+                <a href="#">Disclaimer</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ── DATA ──
+        const tickerData = [
+            { sym: 'NVDA', price: '$875.40', chg: '+3.2%', dir: 'up' },
+            { sym: 'AAPL', price: '$213.85', chg: '+1.4%', dir: 'up' },
+            { sym: 'TSLA', price: '$182.60', chg: '-2.8%', dir: 'down' },
+            { sym: 'MSFT', price: '$415.20', chg: '+0.9%', dir: 'up' },
+            { sym: 'AMZN', price: '$198.45', chg: '+2.1%', dir: 'up' },
+            { sym: 'META', price: '$561.30', chg: '-0.4%', dir: 'down' },
+            { sym: 'GOOGL', price: '$175.90', chg: '+1.8%', dir: 'up' },
+            { sym: 'AMD', price: '$162.75', chg: '-1.2%', dir: 'down' },
+            { sym: 'BTC', price: '$84,200', chg: '+4.5%', dir: 'up' },
+            { sym: 'ETH', price: '$3,210', chg: '+2.9%', dir: 'up' },
+            { sym: 'SPX', price: '5,621', chg: '+0.6%', dir: 'up' },
+            { sym: 'QQQ', price: '$483.10', chg: '+0.8%', dir: 'up' },
+            { sym: 'COIN', price: '$238.50', chg: '+5.2%', dir: 'up' },
+            { sym: 'PLTR', price: '$24.80', chg: '-1.6%', dir: 'down' },
+        ];
+
+        const marketData = [
+            { sym: 'NVDA', name: 'NVIDIA', price: '$875.40', chg: '+3.2%', dir: 'up', score: 91, narrative: 'AI chip demand narrative at peak volume. 47k mentions today.', color: '#00d68f' },
+            { sym: 'AAPL', name: 'Apple', price: '$213.85', chg: '+1.4%', dir: 'up', score: 74, narrative: 'iPhone 17 rumor cycle accelerating on Twitter.', color: '#00d68f' },
+            { sym: 'TSLA', name: 'Tesla', price: '$182.60', chg: '-2.8%', dir: 'down', score: 28, narrative: 'Musk distraction narrative dominating. Negative bias 68%.', color: '#ff4757' },
+            { sym: 'MSFT', name: 'Microsoft', price: '$415.20', chg: '+0.9%', dir: 'up', score: 79, narrative: 'Copilot enterprise adoption stories trending on LinkedIn.', color: '#00d68f' },
+            { sym: 'AMZN', name: 'Amazon', price: '$198.45', chg: '+2.1%', dir: 'up', score: 82, narrative: 'AWS re-growth narrative gaining traction post-earnings.', color: '#00d68f' },
+            { sym: 'META', name: 'Meta', price: '$561.30', chg: '-0.4%', dir: 'down', score: 54, narrative: 'Threads vs. X narrative neutral; AR headset buzz mixed.', color: '#ffd166' },
+            { sym: 'AMD', name: 'AMD', price: '$162.75', chg: '-1.2%', dir: 'down', score: 42, narrative: 'Supply concerns offsetting MI300X hype cycle.', color: '#ffd166' },
+            { sym: 'COIN', name: 'Coinbase', price: '$238.50', chg: '+5.2%', dir: 'up', score: 88, narrative: 'Crypto bull cycle narrative surging; ETF inflow stories.', color: '#00d68f' },
+        ];
+
+        const feedData = [
+            { sym: 'NVDA', name: 'NVIDIA', verdict: 'BUY', confidence: 91, headline: 'AI infrastructure spending set to triple — NVIDIA positioned as primary beneficiary across 12 major analyst reports and 40k+ social posts', sources: 'Twitter, Reuters', volume: '47.2k', bg: '#1a2a1a', color: '#4dff91' },
+            { sym: 'BTC', name: 'Bitcoin', verdict: 'BUY', confidence: 84, headline: 'Spot Bitcoin ETF inflows hit $800M in a single day as institutional narrative shifts toward crypto as inflation hedge', sources: 'Reddit, Bloomberg', volume: '89.1k', bg: '#1a2210', color: '#f7931a' },
+            { sym: 'TSLA', name: 'Tesla', verdict: 'SELL', confidence: 72, headline: 'Musk political controversy dominating Tesla social narrative, overshadowing strong delivery numbers in sentiment analysis', sources: 'Twitter, StockTwits', volume: '61.4k', bg: '#1f1015', color: '#ff4757' },
+            { sym: 'AAPL', name: 'Apple', verdict: 'BUY', confidence: 74, headline: 'iPhone 17 Pro "under-display Face ID" rumor generating unprecedented pre-launch social buzz — demand signals strong', sources: 'Reddit, MacRumors', volume: '33.7k', bg: '#1a2a1a', color: '#4dff91' },
+            { sym: 'META', name: 'Meta', verdict: 'HOLD', confidence: 55, headline: 'Reality Labs losses continue to weigh on narrative despite strong core ad revenue — community divided on long-term AR bet', sources: 'Twitter, WSJ', volume: '22.1k', bg: '#1a1a10', color: '#ffd166' },
+        ];
+
+        const trendingNarratives = [
+            { rank: 1, tag: '#AIInfrastructure', stocks: 'NVDA, MSFT, AMZN', dir: 'up', pct: '+42%' },
+            { rank: 2, tag: '#CryptoETF', stocks: 'BTC, COIN, ETH', dir: 'up', pct: '+38%' },
+            { rank: 3, tag: '#TechEarnings', stocks: 'AAPL, GOOGL, META', dir: 'up', pct: '+21%' },
+            { rank: 4, tag: '#EVSlowdown', stocks: 'TSLA, RIVN, GM', dir: 'down', pct: '-18%' },
+            { rank: 5, tag: '#FedRate', stocks: 'SPX, TLT, GLD', dir: 'down', pct: '-9%' },
+            { rank: 6, tag: '#ChipWar', stocks: 'AMD, INTC, TSM', dir: 'up', pct: '+15%' },
+            { rank: 7, tag: '#BigTechAntitrust', stocks: 'GOOGL, META, AMZN', dir: 'down', pct: '-11%' },
+        ];
+
+        const signalData = [
+            { sym: 'NVDA', verdict: 'STRONG BUY', vClass: 'strong-buy', price: '$875.40', chg: '+3.2%', dir: 'up', conf: 91, narratives: ['AI chip demand at peak', 'Data center capex surge', 'Earnings beat whispers'], confColor: '#00d68f' },
+            { sym: 'COIN', verdict: 'BUY', vClass: 'strong-buy', price: '$238.50', chg: '+5.2%', dir: 'up', conf: 88, narratives: ['Spot BTC ETF inflows record', 'Crypto bull cycle narrative', 'Regulatory clarity tweets'], confColor: '#00d68f' },
+            { sym: 'AAPL', verdict: 'BUY', vClass: 'strong-buy', price: '$213.85', chg: '+1.4%', dir: 'up', conf: 74, narratives: ['iPhone 17 buzz rising', 'Services revenue hype', 'Upgrade cycle chatter'], confColor: '#00d68f' },
+            { sym: 'TSLA', verdict: 'SELL', vClass: 'strong-sell', price: '$182.60', chg: '-2.8%', dir: 'down', conf: 72, narratives: ['CEO distraction narrative', 'Demand miss concerns', 'Brand damage discourse'], confColor: '#ff4757' },
+            { sym: 'META', verdict: 'HOLD', vClass: 'neutral', price: '$561.30', chg: '-0.4%', dir: 'down', conf: 55, narratives: ['Ad revenue vs. AI spend', 'AR long-term narrative', 'Political content debate'], confColor: '#ffd166' },
+            { sym: 'AMD', verdict: 'HOLD', vClass: 'neutral', price: '$162.75', chg: '-1.2%', dir: 'down', conf: 42, narratives: ['MI300X hype vs. supply', 'NVIDIA comparison posts', 'Gaming division quiet'], confColor: '#ffd166' },
+        ];
+
+        const newsData = [
+            { time: '10:42 AM', headline: 'NVIDIA announces next-gen Hopper architecture details, shares surge' },
+            { time: '10:38 AM', headline: 'Fed Chair indicates potential rate cut in upcoming quarter' },
+            { time: '10:15 AM', headline: 'Apple reportedly advancing timeline for mixed reality headset' },
+            { time: '09:55 AM', headline: 'Tesla gigafactory production hits new daily record' },
+            { time: '09:30 AM', headline: 'Market opens higher as tech sector leads early rally' },
+            { time: '09:12 AM', headline: 'Bitcoin retests key resistance level following ETF inflows' },
+            { time: '08:45 AM', headline: 'Amazon Web Services expands cloud infrastructure in Europe' },
+            { time: '08:15 AM', headline: 'Global supply chain pressures ease for the third consecutive month' }
+        ];
+
+        // ── RENDER NEWS TICKER ──
+        const newsEl = document.getElementById('news-ticker');
+        const allNews = [...newsData, ...newsData, ...newsData]; // duplicate for loop
+        newsEl.innerHTML = allNews.map(n => `
+  <div class="news-item">
+    <span class="news-time">${n.time}</span>
+    <span class="news-headline">${n.headline}</span>
+  </div>`).join('');
+
+        // ── RENDER TICKER ──
+        const tickerEl = document.getElementById('ticker');
+        const allTickers = [...tickerData, ...tickerData]; // duplicate for loop
+        tickerEl.innerHTML = allTickers.map(t => `
+  <div class="ticker-item">
+    <span class="ticker-symbol">${t.sym}</span>
+    <span class="ticker-price">${t.price}</span>
+    <span class="tick-${t.dir}">${t.chg}</span>
+  </div>`).join('');
+
+        // ── RENDER MARKET GRID ──
+        document.getElementById('market-grid').innerHTML = marketData.map(m => `
+  <div class="market-card">
+    <div class="mc-top">
+      <div>
+        <div class="mc-symbol">${m.sym}</div>
+        <div class="mc-name">${m.name}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="mc-price">${m.price}</div>
+        <div class="mc-change ${m.dir === 'up' ? 'tick-up' : 'tick-down'}">${m.chg}</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <span style="font-size:0.7rem;color:var(--muted)">Narrative Score</span>
+      <span style="font-family:'DM Mono',monospace;font-size:0.75rem;color:${m.color}">${m.score}/100</span>
+    </div>
+    <div class="mc-bar"><div class="mc-fill" style="width:${m.score}%;background:${m.color};height:100%;border-radius:2px"></div></div>
+    <div class="mc-narrative">${m.narrative}</div>
+  </div>`).join('');
+
+        // ── RENDER FEED ──
+        document.getElementById('feed-list').innerHTML = feedData.map(f => `
+  <div class="feed-card">
+    <div class="fc-top">
+      <div class="fc-sym-wrap">
+        <div class="fc-avatar" style="background:${f.bg};color:${f.color}">${f.sym.slice(0, 2)}</div>
+        <div>
+          <div class="fc-symbol">${f.sym}</div>
+          <div class="fc-name">${f.name}</div>
+        </div>
+      </div>
+      <span class="verdict-pill pill-${f.verdict.toLowerCase()}">${f.verdict} ${f.confidence}%</span>
+    </div>
+    <div class="fc-headline">${f.headline}</div>
+    <div class="fc-meta">
+      <div class="fc-source">
+        <div class="source-dot" style="background:${f.color}"></div>
+        ${f.sources}
+      </div>
+      <span>📊 ${f.volume} mentions</span>
+      <span style="margin-left:auto;font-size:0.72rem;color:var(--muted)">${Math.floor(Math.random() * 30 + 5)}m ago</span>
+    </div>
+  </div>`).join('');
+
+        // ── RENDER TRENDING ──
+        document.getElementById('trending-list').innerHTML = trendingNarratives.map(t => `
+  <div class="trend-item">
+    <span class="trend-rank">${t.rank}</span>
+    <div style="flex:1">
+      <div class="trend-sym">${t.tag}</div>
+      <div class="trend-detail">${t.stocks}</div>
+    </div>
+    <span style="font-family:'DM Mono',monospace;font-size:0.75rem;color:${t.dir === 'up' ? 'var(--green)' : 'var(--red)'}">${t.pct}</span>
+  </div>`).join('');
+
+        // ── RENDER SIGNALS ──
+        document.getElementById('signal-grid').innerHTML = signalData.map(s => `
+  <div class="signal-card">
+    <div class="signal-top">
+      <span class="signal-sym">${s.sym}</span>
+      <span class="signal-badge ${s.vClass}">${s.verdict}</span>
+    </div>
+    <div class="sc-price">${s.price}</div>
+    <div class="sc-change-line ${s.dir === 'up' ? 'tick-up' : 'tick-down'}">${s.chg} today</div>
+    <div class="sc-narratives">
+      ${s.narratives.map(n => `
+        <div class="sc-nar-item">
+          <div class="nar-dot" style="background:${s.confColor}"></div>
+          ${n}
+        </div>`).join('')}
+    </div>
+    <div class="sc-confidence">
+      <span class="conf-label">Confidence</span>
+      <div class="conf-meter"><div style="height:100%;width:${s.conf}%;background:${s.confColor};border-radius:2px"></div></div>
+      <span class="conf-val" style="color:${s.confColor}">${s.conf}%</span>
+    </div>
+  </div>`).join('');
+
+        // ── ANIMATE SENTIMENT BARS ──
+        setTimeout(() => {
+            document.querySelectorAll('.sentiment-fill').forEach(el => {
+                const w = el.style.width;
+                el.style.width = '0';
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => { el.style.width = w; });
+                });
+            });
+        }, 400);
+    </script>
+</body>
+
+</html>
